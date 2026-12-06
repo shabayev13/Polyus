@@ -243,7 +243,7 @@ async function exp(){const msg=$("#msg");msg.textContent="";if(S.crew.length>26)
  set("C33",`Итого: ${S.crew.length} чел.`);set("C34",`Итого: ${S.crew.reduce((a,m)=>a+(+m.h||0),0)} ч/ч`);
  const b36=ws.getCell("B36").value;if(typeof b36=="string")set("B36",b36.replace(/(групп"\s*:\s*)[^_]*(__\/)/,(m0,a,b)=>a+(S.itr||"")+b));
  if(FORM=="u"){set("B42",null);set("B43",null)}
- const buf=await wb.xlsx.writeBuffer(),fn=`Чек-лист_на_Эсту_${p2(d1.getDate())}${same?"":"-"+p2(d2.getDate())}_${MODE=="w"?"сварка":"монтаж"}${FORM=="u"?"_УДР":""}${ob.length?"_"+ob.join("-"):""}.xlsx`;lastFile={buf,fn,blob:new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})};showRes();
+ const buf=await wb.xlsx.writeBuffer(),fn=`Чек-лист ${FORM=="u"?"УДР":"ЭСТА"} за ${same?f(d1):d1.getMonth()==d2.getMonth()?p2(d1.getDate())+"-"+f(d2):f(d1)+"-"+f(d2)}.${d2.getFullYear()}.xlsx`;lastFile={buf,fn,blob:new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})};showRes();
  }catch(e){msg.textContent=e&&e.code=="declined"?"Отменено":"Ошибка: "+(e.message||e)}}
 $("#exp").onclick=exp;
 function modeUI(){$("#mw").className=MODE=="w"?"on":"";$("#mm").className=MODE=="m"?"on":"";formUI()}
