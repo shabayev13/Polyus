@@ -617,7 +617,7 @@ const KEY="pol_wx",PK="pol_wxpos",MK="pol_wxmode";let st=null;try{st=JSON.parse(
 const P={clear:{cloud:.05},partly:{cloud:.4},cloudy:{cloud:.8},fog:{cloud:.6,fog:1},drizzle:{cloud:.8,rain:.3},rain:{cloud:.9,rain:.75},storm:{cloud:1,rain:1,storm:1},snow:{cloud:.75,snow:.6},blizzard:{cloud:1,snow:1,wind:.9},freezing:{cloud:.9,rain:.45,snow:.3}};
 const NAME={clear:"Ясно",partly:"Переменная облачность",cloudy:"Пасмурно",fog:"Туман",drizzle:"Морось",rain:"Дождь",storm:"Гроза",snow:"Снег",blizzard:"Метель",freezing:"Ледяной дождь"};
 const ICO={clear:"☀️",partly:"⛅",cloudy:"☁️",fog:"🌫",drizzle:"🌦",rain:"🌧",storm:"⛈",snow:"❄️",blizzard:"🌨",freezing:"🧊"};
-const MODES=["auto","clear","partly","cloudy","fog","drizzle","rain","storm","snow","blizzard","freezing"];let mode=ls(MK)||"auto";if(!MODES.includes(mode))mode="auto";
+const MODES=["auto","clear","partly","cloudy","fog","drizzle","rain","storm","snow","blizzard","freezing"];let mode="auto";try{localStorage.removeItem(MK)}catch(e){}
 function fromCode(c){const m={0:["clear",{}],1:["partly",{cloud:.25}],2:["partly",{cloud:.5}],3:["cloudy",{cloud:.9}],45:["fog",{}],48:["fog",{}],51:["drizzle",{rain:.2}],53:["drizzle",{rain:.3}],55:["drizzle",{rain:.45}],56:["freezing",{}],57:["freezing",{rain:.6}],
  61:["rain",{rain:.4}],63:["rain",{rain:.65}],65:["rain",{rain:.95}],66:["freezing",{}],67:["freezing",{rain:.7}],71:["snow",{snow:.35}],73:["snow",{snow:.6}],75:["snow",{snow:.9}],77:["snow",{snow:.25}],80:["rain",{rain:.5}],81:["rain",{rain:.75}],82:["rain",{rain:1}],85:["snow",{snow:.6}],86:["blizzard",{snow:.95}],95:["storm",{rain:.8}],96:["storm",{}],99:["storm",{}]};return m[c]||["cloudy",{}]}
 function base(k,o){return Object.assign({kind:k,cloud:0,rain:0,snow:0,fog:0,storm:0,wind:0},P[k],o||{})}
@@ -627,9 +627,7 @@ function calc(){if(mode!=="auto"){const w=base(mode);w.label=`${ICO[mode]} ${NAM
   const night=(()=>{const h=new Date().getHours();return h<7||h>=19})(),ic=k=="clear"&&night?"🌙":ICO[k],t=Math.round(st.t);w.label=`${ic} ${t>0?"+":t<0?"−":""}${Math.abs(t)}° ${NAME[k]}`;return w}
  const mo=new Date().getMonth(),w=(mo>=10||mo<=2)?base("snow",{snow:.35,cloud:.5}):base("partly");w.label=`${ICO[w.kind]} ${NAME[w.kind]}`;return w}
 window.WX=()=>{const n=Date.now();if(!cache||n-ct>3000){cache=calc();ct=n;badge()}return cache};
-// badge
-const hd=document.querySelector("header");let b=null;if(hd){b=document.createElement("button");b.id="wxb";b.type="button";hd.append(b);
- b.onclick=e=>{e.stopPropagation();mode=MODES[(MODES.indexOf(mode)+1)%MODES.length];ls(MK,mode);cache=null;const w=window.WX();window.toast&&toast(mode=="auto"?"Погода: по прогнозу":"Погода (демо): "+NAME[mode])}}
+let b=null;
 function badge(){if(b&&cache&&b.textContent!==cache.label)b.textContent=cache.label}
 // fetch
 async function upd(){if(!navigator.onLine)return;let pos=null;try{pos=JSON.parse(ls(PK)||"null")}catch(e){}
