@@ -543,4 +543,30 @@ function draw(now){requestAnimationFrame(draw);if(document.hidden||now-last<33)r
  const vg=x.createLinearGradient(0,0,0,H);vg.addColorStop(0,"rgba(4,8,22,.35)");vg.addColorStop(.5,"rgba(4,8,22,.12)");vg.addColorStop(1,"rgba(4,8,22,.25)");x.fillStyle=vg;x.fillRect(0,0,W,H)}
 requestAnimationFrame(draw)})();
 </script>
+<script>
+(function(){const _r=(x,n)=>(x>>>n)|(x<<(32-n));const _P=[];for(let n=2;_P.length<64;n++)if(_P.every(p=>n%p))_P.push(n);
+const _K=_P.map(p=>Math.cbrt(p)%1*4294967296|0),_H0=_P.slice(0,8).map(p=>Math.sqrt(p)%1*4294967296|0);
+function _sha(b){const l=b.length,bl=((l+72)>>6)<<6,m=new Uint8Array(bl);m.set(b);m[l]=128;const dv=new DataView(m.buffer);dv.setUint32(bl-4,l*8);const w=new Int32Array(64);let H=_H0.slice();
+ for(let o=0;o<bl;o+=64){for(let i=0;i<16;i++)w[i]=dv.getInt32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(_r(a,7)^_r(a,18)^(a>>>3))+w[i-7]+(_r(c,17)^_r(c,19)^(c>>>10)))|0}
+  let[a,b2,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(_r(e,6)^_r(e,11)^_r(e,25))+((e&f)^(~e&g))+_K[i]+w[i])|0,t2=((_r(a,2)^_r(a,13)^_r(a,22))+((a&b2)^(a&c)^(b2&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
+  H=H.map((v,i)=>(v+[a,b2,c,d,e,f,g,h][i])|0)}const out=new Uint8Array(32);H.forEach((v,i)=>{out[i*4]=v>>>24;out[i*4+1]=v>>>16&255;out[i*4+2]=v>>>8&255;out[i*4+3]=v&255});return out}
+const _u8=s=>new TextEncoder().encode(s);
+function _hmac(k,msg){let kb=_u8(k);if(kb.length>64)kb=_sha(kb);const kp=new Uint8Array(64);kp.set(kb);const ip=kp.map(x=>x^54),op=kp.map(x=>x^92),mb=_u8(msg),a=new Uint8Array(64+mb.length);a.set(ip);a.set(mb,64);const ih=_sha(a),b=new Uint8Array(96);b.set(op);b.set(ih,64);return _sha(b)}
+const _AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const _keyFor=(sec,app,dev)=>{const h=_hmac(sec,app+":"+dev);let s="";for(let i=0;i<10;i++)s+=_AL[h[i]&31];return s};
+const _nrm=s=>(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const SEC=String.fromCharCode(...[5,22,52,28,51,24,99,98,44,3,41,52,63,56,59,34,11,99,104,15,11,104,56,19,111,49,27,54,51,50,98,30].map(c=>c^90)),APP="pol",DK="chk_dev",LK="chk_lic";
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let dev=ls(DK);if(!dev||!/^[A-Z2-9]{8}$/.test(dev)){const r=crypto.getRandomValues(new Uint8Array(8));dev=[...r].map(b=>_AL[b&31]).join("");ls(DK,dev)}
+const KEY=_keyFor(SEC,APP,dev);if(_nrm(ls(LK))===KEY)return;
+const devF=dev.slice(0,4)+"-"+dev.slice(4),g=document.createElement("div");g.id="gate";
+g.style.cssText="position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 30%,#14234f 0%,#070d1f 60%,#04070f 100%);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto";
+const logo=(document.querySelector("header img")||{}).src||"";
+g.innerHTML=`<div style="width:100%;max-width:360px;text-align:center;color:#eef1f8">${logo?`<img src="${logo}" style="width:84px;height:84px;border-radius:20px;margin-bottom:14px;box-shadow:0 0 0 1.5px #d6b467,0 10px 30px rgba(0,0,0,.5)">`:""}<div style="font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#d6b467;font-weight:700;margin-bottom:6px">Активация</div><div style="font-size:21px;font-weight:700;margin-bottom:18px">Приложение не активировано на этом телефоне</div><div style="font-size:13px;color:#9aa3b8;margin-bottom:8px">Код устройства — отправьте его администратору:</div><div id="gdev" style="font:700 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#d6b467;padding:14px;border:1px solid #d6b467;border-radius:14px;margin-bottom:10px;user-select:all;-webkit-user-select:all">${devF}</div><button id="gcopy" class="s" style="width:100%;margin-bottom:18px">Скопировать код</button><div style="font-size:13px;color:#9aa3b8;margin-bottom:8px">Ключ активации:</div><input id="gkey" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-align:center;font:600 22px ui-monospace,Menlo,monospace;letter-spacing:.1em;margin-bottom:10px"><button id="gok" style="width:100%">Активировать</button><div id="gmsg" style="min-height:22px;margin-top:10px;font-size:14px;color:#ff8a7a"></div></div>`;
+document.body.append(g);const $g=s=>g.querySelector(s);
+$g("#gcopy").onclick=async()=>{try{await navigator.clipboard.writeText(devF);$g("#gcopy").textContent="Скопировано ✓"}catch(e){try{if(navigator.share)await navigator.share({text:devF})}catch(_){}}};
+$g("#gkey").oninput=e=>{const v=_nrm(e.target.value).slice(0,10);e.target.value=v.length>5?v.slice(0,5)+"-"+v.slice(5):v};
+$g("#gok").onclick=()=>{const v=_nrm($g("#gkey").value);if(v===KEY){ls(LK,v);g.style.transition="opacity .5s";g.style.opacity="0";setTimeout(()=>g.remove(),550)}else{$g("#gmsg").textContent=v.length<10?"Введите ключ полностью (10 символов)":"Неверный ключ для этого устройства"}};
+})();
+</script>
 </body></html>
