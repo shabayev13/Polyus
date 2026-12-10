@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Генератор ключей</title>
+<style>body{margin:0;font:16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b0d14;color:#eef1f8;display:flex;justify-content:center;padding:28px 16px}
+.w{width:100%;max-width:400px}h1{font-size:22px;margin:0 0 4px}p{color:#9aa3b8;font-size:13px;margin:0 0 14px}
+label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9aa3b8;margin:14px 0 6px}
+input,select{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2b3245;background:#121622;color:#fff;font:600 20px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}
+select,input[type=date]{font:16px -apple-system,Arial;letter-spacing:0;text-align:left}
+.per{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.per button{margin:0;padding:11px 0;font-size:14px;background:#151a28;color:#e9d49a;box-shadow:inset 0 0 0 1px #3a3220}.per button.on{background:linear-gradient(115deg,#8f6d27,#e2bd62,#f5e2a2,#c79e45);color:#1a1405;box-shadow:none}
+.k{margin-top:18px;padding:16px;border-radius:14px;border:1px solid #d6b467;color:#f1d58a;font:700 26px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center;min-height:32px;user-select:all;-webkit-user-select:all}
+.till{text-align:center;color:#c9d1e6;font-size:14px;margin-top:8px;min-height:18px}
+button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;font:600 16px -apple-system,Arial;background:linear-gradient(115deg,#8f6d27,#e2bd62,#f5e2a2,#c79e45);color:#1a1405}
+.n{font-size:12px;color:#7f8799;margin-top:18px;line-height:1.5}</style></head><body><div class="w">
+<h1>Генератор ключей подписки</h1><p>Только для администратора. Не выкладывайте этот файл в интернет и не пересылайте.</p>
+<label>Приложение</label><select id="app"><option value="pol">Полюс</option><option value="skv">СКВ</option></select>
+<label>Код устройства</label><input id="dev" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+<label>Срок подписки</label><div class="per" id="per"><button data-m="1" class="on">1 мес</button><button data-m="3">3 мес</button><button data-m="6">6 мес</button><button data-m="12">12 мес</button><button data-m="0">∞</button></div>
+<label>Начало срока</label><input id="from" type="date">
+<div class="k" id="key"></div><div class="till" id="till"></div><button id="cp">Скопировать ключ</button>
+<div class="n">• Код устройства показывается на экране «Активация» в приложении.<br>• Для продления поставьте «Начало срока» = дате окончания текущей подписки, чтобы дни не пропали.<br>• Ключ подходит только к одному телефону и одному приложению.<br>• Старые ключи (выданные до подписки) продолжают работать как бессрочные.</div></div>
+<script>const _r=(x,n)=>(x>>>n)|(x<<(32-n));const _P=[];for(let n=2;_P.length<64;n++)if(_P.every(p=>n%p))_P.push(n);
+const _K=_P.map(p=>Math.cbrt(p)%1*4294967296|0),_H0=_P.slice(0,8).map(p=>Math.sqrt(p)%1*4294967296|0);
+function _sha(b){const l=b.length,bl=((l+72)>>6)<<6,m=new Uint8Array(bl);m.set(b);m[l]=128;const dv=new DataView(m.buffer);dv.setUint32(bl-4,l*8);const w=new Int32Array(64);let H=_H0.slice();
+ for(let o=0;o<bl;o+=64){for(let i=0;i<16;i++)w[i]=dv.getInt32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(_r(a,7)^_r(a,18)^(a>>>3))+w[i-7]+(_r(c,17)^_r(c,19)^(c>>>10)))|0}
+  let[a,b2,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(_r(e,6)^_r(e,11)^_r(e,25))+((e&f)^(~e&g))+_K[i]+w[i])|0,t2=((_r(a,2)^_r(a,13)^_r(a,22))+((a&b2)^(a&c)^(b2&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
+  H=H.map((v,i)=>(v+[a,b2,c,d,e,f,g,h][i])|0)}const out=new Uint8Array(32);H.forEach((v,i)=>{out[i*4]=v>>>24;out[i*4+1]=v>>>16&255;out[i*4+2]=v>>>8&255;out[i*4+3]=v&255});return out}
+const _u8=s=>new TextEncoder().encode(s);
+function _hmac(k,msg){let kb=_u8(k);if(kb.length>64)kb=_sha(kb);const kp=new Uint8Array(64);kp.set(kb);const ip=kp.map(x=>x^54),op=kp.map(x=>x^92),mb=_u8(msg),a=new Uint8Array(64+mb.length);a.set(ip);a.set(mb,64);const ih=_sha(a),b=new Uint8Array(96);b.set(op);b.set(ih,64);return _sha(b)}
+const _AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const _keyFor=(sec,app,dev)=>{const h=_hmac(sec,app+":"+dev);let s="";for(let i=0;i<10;i++)s+=_AL[h[i]&31];return s};
+const _nrm=s=>(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+
+const _EP=Date.UTC(2026,0,1),_enc3=n=>_AL[(n>>10)&31]+_AL[(n>>5)&31]+_AL[n&31],_dec3=s=>(_AL.indexOf(s[0])<<10)|(_AL.indexOf(s[1])<<5)|_AL.indexOf(s[2]);
+const _h9=(sec,app,dev,E)=>{const h=_hmac(sec,app+":"+dev+":"+E);let s="";for(let i=0;i<9;i++)s+=_AL[h[i]&31];return s};
+const _subKey=(sec,app,dev,E)=>_enc3(E)+_h9(sec,app,dev,E);
+const _endOf=E=>{const d=new Date(_EP+E*864e5);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),23,59,59)};
+const _fmt=d=>String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear();
+const _fmtK=v=>v.length==12?v.slice(0,4)+"-"+v.slice(4,8)+"-"+v.slice(8):v.length==10?v.slice(0,5)+"-"+v.slice(5):v;
+
+const S={pol:String.fromCharCode(...[5,22,52,28,51,24,99,98,44,3,41,52,63,56,59,34,11,99,104,15,11,104,56,19,111,49,27,54,51,50,98,30].map(c=>c^90)),skv:String.fromCharCode(...[40,42,2,105,11,106,17,34,55,31,61,43,17,99,10,20,59,19,54,15,108,15,29,11,49,27,12,109,42,34,15,9].map(c=>c^90))};
+const $=id=>document.getElementById(id);let M=1;$("from").value=new Date().toLocaleDateString("sv");
+document.querySelectorAll("#per button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#per button").forEach(x=>x.classList.remove("on"));b.classList.add("on");M=+b.dataset.m;upd()});
+function upd(){const d=_nrm($("dev").value).slice(0,8);$("dev").value=d.length>4?d.slice(0,4)+"-"+d.slice(4):d;$("from").disabled=M===0;
+ if(!(d.length==8&&/^[A-Z2-9]{8}$/.test(d))){$("key").textContent="";$("till").textContent="";return}
+ const app=$("app").value;let E=0,till="Бессрочно";if(M){const f=$("from").value?new Date($("from").value+"T00:00:00"):new Date(),e=new Date(f.getFullYear(),f.getMonth()+M,f.getDate());E=Math.round((Date.UTC(e.getFullYear(),e.getMonth(),e.getDate())-_EP)/864e5);till="Действует до "+_fmt(_endOf(E))+" включительно"}
+ $("key").textContent=_fmtK(_subKey(S[app],app,d,E));$("till").textContent=till}
+["dev","app","from"].forEach(id=>{$(id).oninput=upd;$(id).onchange=upd});
+$("cp").onclick=async()=>{const t=$("key").textContent;if(!t)return;const msg=t+"\n"+$("till").textContent;try{await navigator.clipboard.writeText(t);$("cp").textContent="Скопировано ✓"}catch(e){if(navigator.share)navigator.share({text:msg})}setTimeout(()=>$("cp").textContent="Скопировать ключ",1500)};
+</script></body></html>
