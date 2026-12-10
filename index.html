@@ -99,6 +99,10 @@ body.swap>*:not(#intro):not(canvas):not(#toast):not(#gate){animation:swp .5s cub
 <div class="mode" style="grid-template-columns:auto auto 1fr;justify-content:start;margin:10px 0 0"><button id="fe" style="padding:6px 16px;font-size:14px">ЭСТА</button><button id="fu" style="padding:6px 16px;font-size:14px">УДР</button></div><button id="exp" style="width:100%;padding:14px;margin-top:6px">Сформировать файл Excel</button><span id="msg"></span><div id="res" class="card" hidden style="margin-top:10px"></div><button class="s" id="reset" style="width:100%;margin-top:14px">Сбросить и заполнить заново</button>
 <div id="ov3" hidden><input id="q3" placeholder="Поиск мастера или новая фамилия" style="margin-bottom:8px"><button class="s" id="cl3" style="width:100%;margin-bottom:8px">Закрыть</button><div id="list3"></div></div><div id="ov4" hidden><div id="t4" style="font-weight:600;font-size:17px;margin:6px 2px 12px"></div><div id="list4"></div><button class="s" id="cl4" style="width:100%;margin-top:10px">Отмена</button></div><div id="ov2" hidden><input id="q2" placeholder="Поиск проекта: шифр или задание" style="margin-bottom:8px"><button class="s" id="cl2" style="width:100%;margin-bottom:8px">Закрыть</button><div id="list2"></div></div><div id="ov" hidden><input id="q" placeholder="Поиск по фамилии" style="margin-bottom:8px"><button class="s" id="cl" style="width:100%;margin-bottom:8px">Готово</button><button class="s" id="allb" style="width:100%;margin-bottom:8px">Показать всех (и другого участка)</button><div id="list"></div></div>
 <script>
+try{history.scrollRestoration="manual"}catch(e){}
+(function(){const top=()=>{try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}};top();addEventListener("DOMContentLoaded",top);addEventListener("load",()=>{top();setTimeout(top,60);setTimeout(top,400)});addEventListener("pageshow",top);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()})();
+</script>
+<script>
 (function(){const U="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",DB="xl_lib",ST="f";
 const idb=(m,v)=>new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onerror=()=>rej();r.onsuccess=()=>{const t=r.result.transaction(ST,m=="get"?"readonly":"readwrite"),s=t.objectStore(ST),q=m=="get"?s.get("x"):s.put(v,"x");q.onsuccess=()=>res(q.result);q.onerror=()=>rej()}});
 const net=()=>{const s=document.createElement("script");s.src=U;s.async=true;s.onload=()=>{fetch(U).then(r=>r.text()).then(t=>{if(t.length>100000)idb("put",t)}).catch(()=>{})};document.head.append(s)};
@@ -421,7 +425,7 @@ window.__introSound=function(){try{const AC=window.AudioContext||window.webkitAu
 </script>
 <script>
 (function(){const bg=document.getElementById("intro");if(!bg)return;let cv=null,stop=false;
-const done=()=>{stop=true;try{bg.remove();cv&&cv.remove()}catch(e){}};
+const done=()=>{stop=true;try{window.scrollTo(0,0)}catch(e){}try{bg.remove();cv&&cv.remove()}catch(e){}};
 const skip=()=>{try{window.__introAC&&window.__introAC.suspend()}catch(e){}done()};
 if(matchMedia("(prefers-reduced-motion:reduce)").matches){done();return}
 setTimeout(done,7000);bg.addEventListener("click",skip);
@@ -636,32 +640,6 @@ async function upd(){if(!navigator.onLine)return;let pos=null;try{pos=JSON.parse
  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.lat}&longitude=${pos.lon}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=auto`,{cache:"no-store"});const j=await r.json(),c=j.current;if(!c)return;
   st={code:c.weather_code,t:c.temperature_2m,ws:c.wind_speed_10m,wd:c.wind_direction_10m,cc:c.cloud_cover,ts:Date.now()};ls(KEY,JSON.stringify(st));cache=null}catch(e){}}
 setTimeout(upd,4500);setInterval(()=>{if(!document.hidden&&(!st||Date.now()-st.ts>30*60e3))upd()},5*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!st||Date.now()-st.ts>30*60e3))upd()});
-})();
-</script>
-<script>
-(function(){const _r=(x,n)=>(x>>>n)|(x<<(32-n));const _P=[];for(let n=2;_P.length<64;n++)if(_P.every(p=>n%p))_P.push(n);
-const _K=_P.map(p=>Math.cbrt(p)%1*4294967296|0),_H0=_P.slice(0,8).map(p=>Math.sqrt(p)%1*4294967296|0);
-function _sha(b){const l=b.length,bl=((l+72)>>6)<<6,m=new Uint8Array(bl);m.set(b);m[l]=128;const dv=new DataView(m.buffer);dv.setUint32(bl-4,l*8);const w=new Int32Array(64);let H=_H0.slice();
- for(let o=0;o<bl;o+=64){for(let i=0;i<16;i++)w[i]=dv.getInt32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(_r(a,7)^_r(a,18)^(a>>>3))+w[i-7]+(_r(c,17)^_r(c,19)^(c>>>10)))|0}
-  let[a,b2,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(_r(e,6)^_r(e,11)^_r(e,25))+((e&f)^(~e&g))+_K[i]+w[i])|0,t2=((_r(a,2)^_r(a,13)^_r(a,22))+((a&b2)^(a&c)^(b2&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
-  H=H.map((v,i)=>(v+[a,b2,c,d,e,f,g,h][i])|0)}const out=new Uint8Array(32);H.forEach((v,i)=>{out[i*4]=v>>>24;out[i*4+1]=v>>>16&255;out[i*4+2]=v>>>8&255;out[i*4+3]=v&255});return out}
-const _u8=s=>new TextEncoder().encode(s);
-function _hmac(k,msg){let kb=_u8(k);if(kb.length>64)kb=_sha(kb);const kp=new Uint8Array(64);kp.set(kb);const ip=kp.map(x=>x^54),op=kp.map(x=>x^92),mb=_u8(msg),a=new Uint8Array(64+mb.length);a.set(ip);a.set(mb,64);const ih=_sha(a),b=new Uint8Array(96);b.set(op);b.set(ih,64);return _sha(b)}
-const _AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const _keyFor=(sec,app,dev)=>{const h=_hmac(sec,app+":"+dev);let s="";for(let i=0;i<10;i++)s+=_AL[h[i]&31];return s};
-const _nrm=s=>(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-const SEC=String.fromCharCode(...[5,22,52,28,51,24,99,98,44,3,41,52,63,56,59,34,11,99,104,15,11,104,56,19,111,49,27,54,51,50,98,30].map(c=>c^90)),APP="pol",DK="chk_dev",LK="chk_lic";
-const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-let dev=ls(DK);if(!dev||!/^[A-Z2-9]{8}$/.test(dev)){const r=crypto.getRandomValues(new Uint8Array(8));dev=[...r].map(b=>_AL[b&31]).join("");ls(DK,dev)}
-const KEY=_keyFor(SEC,APP,dev);if(_nrm(ls(LK))===KEY)return;
-const devF=dev.slice(0,4)+"-"+dev.slice(4),g=document.createElement("div");g.id="gate";
-g.style.cssText="position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 30%,#14234f 0%,#070d1f 60%,#04070f 100%);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto";
-const logo=(document.querySelector("header img")||{}).src||"";
-g.innerHTML=`<div style="width:100%;max-width:360px;text-align:center;color:#eef1f8">${logo?`<img src="${logo}" style="width:84px;height:84px;border-radius:20px;margin-bottom:14px;box-shadow:0 0 0 1.5px #d6b467,0 10px 30px rgba(0,0,0,.5)">`:""}<div style="font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#d6b467;font-weight:700;margin-bottom:6px">Активация</div><div style="font-size:21px;font-weight:700;margin-bottom:18px">Приложение не активировано на этом телефоне</div><div style="font-size:13px;color:#9aa3b8;margin-bottom:8px">Код устройства — отправьте его администратору:</div><div id="gdev" style="font:700 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#d6b467;padding:14px;border:1px solid #d6b467;border-radius:14px;margin-bottom:10px;user-select:all;-webkit-user-select:all">${devF}</div><button id="gcopy" class="s" style="width:100%;margin-bottom:18px">Скопировать код</button><div style="font-size:13px;color:#9aa3b8;margin-bottom:8px">Ключ активации:</div><input id="gkey" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-align:center;font:600 22px ui-monospace,Menlo,monospace;letter-spacing:.1em;margin-bottom:10px"><button id="gok" style="width:100%">Активировать</button><div id="gmsg" style="min-height:22px;margin-top:10px;font-size:14px;color:#ff8a7a"></div></div>`;
-document.body.append(g);const $g=s=>g.querySelector(s);
-$g("#gcopy").onclick=async()=>{try{await navigator.clipboard.writeText(devF);$g("#gcopy").textContent="Скопировано ✓"}catch(e){try{if(navigator.share)await navigator.share({text:devF})}catch(_){}}};
-$g("#gkey").oninput=e=>{const v=_nrm(e.target.value).slice(0,10);e.target.value=v.length>5?v.slice(0,5)+"-"+v.slice(5):v};
-$g("#gok").onclick=()=>{const v=_nrm($g("#gkey").value);if(v===KEY){ls(LK,v);g.style.transition="opacity .5s";g.style.opacity="0";setTimeout(()=>g.remove(),550)}else{$g("#gmsg").textContent=v.length<10?"Введите ключ полностью (10 символов)":"Неверный ключ для этого устройства"}};
 })();
 </script>
 </body></html>
