@@ -216,7 +216,7 @@ const dt=c=>{c=cn(c);const q=S.projects.find(x=>x.c==c);return q&&q.t?q.t:(MODE=
 const dps=m=>DP[m].map(([c,t,a])=>({c,t,a:a||"",o:""}));
 const mkS=m=>({date:new Date().toLocaleDateString("sv"),ts:"19:00",te:"07:00",obs:"",note:"",bulk:11,projects:dps(m),itr:"Шабаев А.В.",itrList:[...DITR],tasks:[0,1].map(()=>({p:"",t:"",w:"",k:""})),paste:"",rep:"",crew:[]});
 const ld=m=>{const d=mkS(m);try{const x=JSON.parse(lsg(KEYS[m])||(m=="w"?lsg("chk2"):null));if(x)Object.assign(d,x)}catch(e){}
- {const seen={};d.projects=d.projects.filter(p=>{p.c=cn(p.c);const o=seen[p.c];if(o){if(!o.t)o.t=p.t;if(!o.a)o.a=p.a;return false}seen[p.c]=p;return true});(d.tasks||[]).forEach(t=>{t.p=cn(t.p)})}
+ {const seen={};d.projects=d.projects.filter(p=>{p.c=cn(p.c);const o=seen[p.c];if(o){if(!o.t)o.t=p.t;if(!o.a)o.a=p.a;return false}seen[p.c]=p;return true});(d.tasks||[]).forEach(t=>{t.p=cn(t.p)});if(d.projects)d.projects=d.projects.filter(p=>p&&p.c&&!/выход|чел\.?$|^\d+\s*чел|расстановк|^(монтажник|сварщик|газорезчик)/i.test(p.c))}
  while(d.tasks&&d.tasks.length>2){const t=d.tasks[d.tasks.length-1];if(t.p||t.t||t.w||t.k)break;d.tasks.pop()}
  dps(m).forEach(dp=>{const ex=d.projects.find(p=>p.c==dp.c);if(!ex)d.projects.push(dp);else{if(!ex.t)ex.t=dp.t;if(!ex.a)ex.a=dp.a}if(dp.a)d.projects=d.projects.filter(p=>p.c!=dp.a)});
  d.projects.sort((a,b)=>a.c.localeCompare(b.c));d.itrList=[...new Set([...(d.itrList||[]),...DITR])].sort((a,b)=>a.localeCompare(b,"ru"));return d};
@@ -239,7 +239,7 @@ function rt(){$("#tasks").replaceChildren();S.tasks.forEach((t,i)=>{const c=h("d
  if(k=="p"){const row=h("div");Object.assign(row.style,{display:"flex",gap:"6px"});e.style.flex="1";row.append(e,h("button",{className:"s",textContent:"Список",title:"Выбрать проект из списка",style:"padding:0 12px;font-size:14px",onclick:()=>{TGT=i;openP()}}));c.append(row);return}
  c.append(e)});$("#tasks").append(c)})}rt();$("#addt").onclick=()=>{S.tasks.push({p:"",t:"",w:"",k:""});save();rt();chk()};
 function tot(){const s=S.crew.reduce((a,m)=>a+(+m.h||0),0);$("#tot").textContent=`· ${S.crew.length} чел. · ${s} ч/ч`;chk()}
-function crew(){const w=$("#crew");w.replaceChildren();S.crew.forEach((m,i)=>{
+function crew(){try{const U=S.tasks.filter(t=>t.p||t.t||String(t.w||"").trim()),T0=U.length==1?U[0]:U.length==0?S.tasks[0]:null;if(T0&&S.crew.length&&T0.k!==String(S.crew.length)){T0.k=String(S.crew.length);setTimeout(()=>{try{rt()}catch(e){}},0)}}catch(e){}const w=$("#crew");w.replaceChildren();S.crew.forEach((m,i)=>{
  const g=h("div",{className:"g"});const nameIn=h("input");bind(nameIn,m,"n");nameIn.onfocus=()=>nameIn.dataset.o=m.n;nameIn.onchange=()=>rem(m,nameIn.dataset.o);const pr=h("input",{placeholder:"профессия"}),hr=h("input",{type:"number",inputMode:"decimal",placeholder:"ч/ч"}),tb=h("input",{inputMode:"numeric",placeholder:"таб. №"});
  bind(pr,m,"p");bind(hr,m,"h",tot);bind(tb,m,"t");pr.onchange=()=>rem(m);tb.onchange=()=>rem(m);g.append(pr,hr,tb);
  w.append(h("div",{className:"row"},h("div",{className:"nm"},h("span",{textContent:(i+1)+". "}),nameIn),h("button",{className:"x",textContent:"✕",onclick:()=>{S.crew.splice(i,1);save();crew()}}),g))});tot()}
@@ -304,12 +304,14 @@ $("#parse").onclick=()=>{try{const tx=norm($("#paste").value),miss=[],off=[],unk
    const k4=pn(prof),e=fe.best||{n:sn,p:k4=="монт"?"монт.":k4=="газо"?"газорезчик":k4=="эгс"?"ЭГС":prof,t:""};
    if(!crewNew.some(x=>x.n==e.n))crewNew.push({n:e.n,p:e.p,t:e.t,h:S.bulk});
    if(!cur)newTask("","");cur.n++};const pms=pm?[pm]:loose(s);if(pms.length){pms.forEach(doP);return}
-  if(/^\d{2}-\d{4}-\S+/.test(s)){const f=s.split(/\s+/);newTask(f[0],dt(f[0]));addP(f[0],/ОБМ\d/.test(f[1]||"")?f[1]:"");return}
-  if((person(nextNB(i))||loose(nextNB(i)).length)&&!/^Сварщиков:/i.test(nextNB(i))){const hm=s.match(/^(\S+?)\.\s+(.+)$/),cd=hm?hm[1]:s,pr=S.projects.find(x=>x.a==cd||x.c==cd);newTask(pr?pr.c:cd,pr&&pr.t?pr.t:(hm?hm[2]:""));if(pr&&pr.a==cd)cur.w.push(cd);addP(pr?pr.c:cd);return}
+  if(/^\d{2}-\d{4}-\S+/.test(s)){const f=s.split(/\s+/);newTask(f[0],dt(f[0]));return}
+  if((person(nextNB(i))||loose(nextNB(i)).length)&&!/^Сварщиков:/i.test(nextNB(i))){const hm=s.match(/^(\S+?)\.\s+(.+)$/),cd=hm?hm[1]:s,pr=S.projects.find(x=>x.a==cd||x.c==cd);newTask(pr?pr.c:cd,pr&&pr.t?pr.t:(hm?hm[2]:""));if(pr&&pr.a==cd)cur.w.push(cd);return}
   if(cur)cur.w.push(s)});
  for(let i=crewNew.length-1;i>=0;i--){const f0=crewNew[i].n.split(" ")[0];if(off.some(o=>o.toLowerCase().replace(/ё/g,"е")==f0.toLowerCase().replace(/ё/g,"е")))crewNew.splice(i,1)}
  crewNew.sort((a,b)=>a.n.localeCompare(b.n,"ru"));
  S.crew=crewNew;S.obs=crewNew.length?1:"";
+ if(MODE=="m"){const pr0=[];const addPr=(p,u)=>{p=cn(p);if(!p)return;if(!pr0.some(x=>x.p==p))pr0.push({p,pu:u||puOfP(p)})};(tx.match(/\d{2}-\d{4}-[\d.]+-\d+(?:\.\d+)?\s*-?\s*КМ/gi)||[]).forEach(c=>addPr(c.replace(/\s+/g,"").replace(/(\d)КМ/i,"$1-КМ")));puIds(tx).forEach(u=>addPr(PUMAP[u]||puProj(u),u));S.rasP=pr0;if(pr0.length&&!S.tasks.some(t=>t.p||String(t.w||"").trim())){S.tasks=pr0.map(x=>({p:x.p,pu:x.pu,t:withPU("Монтаж м/к",x.p),w:"",k:"",n:""}));while(S.tasks.length<2)S.tasks.push({p:"",t:"",w:"",k:"",n:""});pr0.forEach(x=>addP(x.p))}}
+ autoK();try{rt()}catch(e){}
  save();
  done("pr",crewNew.length,miss);const pr=$("#pr");
  if(unk.length)pr.textContent+=`. Нет в списке (впишите ФИО и таб. №): ${unk.join(", ")}`;
@@ -319,20 +321,42 @@ const ORD=["ТХ3","ТХ8","ТХ4","ТХ5"];
 function slot(a){const m={};a.forEach(t=>{const key=t.p.split("-").pop(),o=m[key];if(!o)m[key]={...t};else{o.w=[o.w,t.w].filter(Boolean).join("\n");o.k=(o.k===""&&t.k==="")?"":String((+o.k||0)+(+t.k||0))}});
  const r=Object.keys(m).sort((x,y)=>(ORD.indexOf(x)+1||9)-(ORD.indexOf(y)+1||9)).map(x=>m[x]);while(r.length<2)r.push({p:"",t:"",w:"",k:""});return r}
 function chk(){const k=S.tasks.reduce((a,t)=>a+(+t.k||0),0),o=+S.obs||0,n=S.crew.length,e=$("#chk"),ok=k+o==n;e.textContent=`Заданий: ${k} + наблюдающих: ${o} = ${k+o}; в бригаде: ${n}`+(ok?" ✓":" — не совпадает");e.style.color=ok?"":"#c0392b"}
-$("#prep").onclick=()=>{try{const tx=norm($("#rep").value).replace(/[\t ]+/g," "),a=[];let cur=null;
+const fixW=w=>String(w||"").replace(/сборк[аиу]?\s*[\/,-]?\s*(?:и\s+)?разборк[аиу]?/gi,m=>/^С/.test(m)?"Монтаж/демонтаж":"монтаж/демонтаж").replace(/вышк[аиуе]?\s+тур[аы]?|вышек\s+тур|тур[аы]?\s+вышк[аиу]?/gi,"лесов Peri");
+const puIds=s=>{const o=[];(String(s||"").match(/(?:^|[^А-Яа-яЁёA-Za-z])[ПпPp][УуYy]\s*[-№#]?\s*\d+[\d.,\/\-А-Яа-я]*/g)||[]).forEach(m=>{const k="ПУ-"+m.replace(/^[\s\S]*?[ПпPp][УуYy]\s*[-№#]?\s*/,"").replace(/[.,\-]+$/,"");if(!o.includes(k))o.push(k)});return o};
+const puProj=id=>{const n=String(id).replace(/^ПУ-/,"").match(/^\d+(?:\.\d+)?/);return n?cn("05-1943-2.2-"+n[0]+"-КМ"):""};
+const puOfP=p=>{const m=String(p||"").match(/-(\d+(?:\.\d+)?)[\s-]?КМ$/i);return m?"ПУ-"+m[1]:""},withPU=(t,p)=>{t=String(t||"");const u=puOfP(p);return u&&!/ПУ-/.test(t)?u+(t?". "+t:""):t};
+let PUMAP={};try{PUMAP=JSON.parse(localStorage.getItem("chk_pu")||"{}")}catch(e){}
+const puLearn=()=>{let ch=0;S.tasks.forEach(t=>{const m=String(t.t||"").match(/^(ПУ-[^\s.,]+)\./);if(m&&t.p&&PUMAP[m[1]]!==t.p){PUMAP[m[1]]=t.p;ch=1}});if(ch)try{localStorage.setItem("chk_pu",JSON.stringify(PUMAP))}catch(e){}};
+function mTask(w){const s=String(w||""),pu=[];(s.match(/(?:^|[^А-Яа-яЁёA-Za-z])[ПпPp][УуYy]\s*[-№#]?\s*\d+[\d.,\/\-А-Яа-я]*/g)||[]).forEach(m=>{const id=m.replace(/^[\s\S]*?[ПпPp][УуYy]\s*[-№#]?\s*/,"").replace(/[.,\-]+$/,"");const k="ПУ-"+id;if(!pu.includes(k))pu.push(k)});
+ const peri=/лес[аоу]|peri|пери|вышк|тур[аы]?\b/i.test(s),mk=/м\s*\/\s*к|металлоконстр|распорк|связ|балк|колонн|ферм|прогон|стойк|ригел|СГ\d|укрупн|монтаж(?![^\n]{0,25}лес)/i.test(s.replace(/[^\n]*лес[^\n]*/gi,m=>/распорк|связ|балк|колонн|ферм|м\s*\/\s*к/i.test(m)?m.replace(/лес[а-я]*\s*peri/gi,""):""));
+ const act=[];if(mk||!peri)act.push("монтаж м/к");if(peri){const LL=(s.match(/[^\n]*лес[^\n]*/gi)||[]).join(" "),mon=/монтаж|сборк|установк/i.test(LL.replace(/монтаж\s*\/\s*демонтаж/gi,"монтаж демонтаж").replace(/демонтаж/gi,"")),dem=/демонтаж|разборк|снят/i.test(s.match(/[^\n]*лес[^\n]*/gi)?.join(" ")||"");act.push((mon&&!dem?"монтаж":!mon&&dem?"демонтаж":"монтаж/демонтаж")+" лесов Peri")}
+ let t=act.join(", ");t=t[0].toUpperCase()+t.slice(1);return(pu.length?pu.join(", ")+". ":"")+t}
+function slotM(a){const m={};a.forEach(t=>{const key=(t.p||("_"+Object.keys(m).length))+"|"+(t.pu||""),o=m[key];if(!o)m[key]={...t};else{o.w=[o.w,t.w].filter(Boolean).join("\n");o.k=(o.k===""&&t.k==="")?"":String((+o.k||0)+(+t.k||0))}});const r=Object.values(m);while(r.length<2)r.push({p:"",t:"",w:"",k:"",n:""});return r}
+function prepW(){try{const tx=norm($("#rep").value).replace(/[\t ]+/g," ").replace(/[,;(]? *на +выход[еа]? *[:\-]? *\d+ *(?:\/ *\d+)? *\)?/gi,""),a=[];let cur=null;
  tx.split("\n").map(s=>s.trim().replace(/^\d+[.)]\s+(?=\d{2}-\d{4})/,"").replace(/^[•*·]\s*/,"")).filter(Boolean).forEach(s=>{
   if(/^\d{2}-\d{4}-\S+/.test(s)){const f=s.split(/\s+/);let code=cn(f[0]);if(/^[KkКк][MmМм]$/.test(f[1]||""))code=cn(f[0]+" "+f[1]);addP(code,/ОБМ\d/.test(f[1]||"")?f[1]:"");cur={p:code,t:dt(code),w:[],k:""};a.push(cur);return}
   if(!cur)return;const m=s.match(/^(?:Сварщиков|Монтажников|Газорезчиков|Рабочих|Человек|Людей|Кол-во(?: человек| людей)?)\s*[:\-]?\s*(\d+)/i);if(m){cur.k=m[1];return}cur.w.push(s)});
  a.forEach(t=>t.w=t.w.join("\n"));
  if(!a.length){$("#rr").textContent="Не нашёл ни одного проекта";return}
- S.tasks=slot(a);if(S.crew.length&&S.obs==="")S.obs=1;save();done("rr",0,[])}catch(e){$("#rr").textContent="Ошибка: "+e.message}};
+ S.tasks=slot(a);autoK();if(S.crew.length&&S.obs==="")S.obs=1;save();done("rr",0,[])}catch(e){$("#rr").textContent="Ошибка: "+e.message}}
+function prepM(){try{const tx=norm($("#rep").value).replace(/[\t ]+/g," ").replace(/[,;(]? *на +выход[еа]? *[:\-]? *\d+ *(?:\/ *\d+)? *\)?/gi,""),a=[],PRE=[];let cur=null;
+ tx.split("\n").map(s=>s.trim().replace(/^\d+[.)]\s+(?=\d{2}-\d{4})/,"").replace(/^[•*·]\s*/,"")).filter(Boolean).forEach(s=>{
+  if(/^\d{2}-\d{4}-\S+/.test(s)){const f=s.split(/\s+/);let code=cn(f[0]);if(/^[KkКк][MmМм]$/.test(f[1]||""))code=cn(f[0]+" "+f[1]);addP(code,/ОБМ\d/.test(f[1]||"")?f[1]:"");cur={p:code,t:dt(code),w:[],k:"",pu:"",base:code};a.push(cur);return}
+  if(!cur){const i0=puIds(s);if(!i0.length){if(!/^(Расстановк|Выход|Мастер|ИТР|Смена|\d{2}\.\d{2})/i.test(s))PRE.push(s);return}const p0=PUMAP[i0[0]]||puProj(i0[0]);if(p0)addP(p0);cur={p:p0,t:"",w:PRE.splice(0),k:"",pu:i0[0],base:p0,auto:1};a.push(cur);if(!/^[ПпPp][УуYy]\s*[-№#]?\s*[\d.,\/\-А-Яа-я]+\s*:?$/.test(s))cur.w.push(s);return}
+  const m=s.match(/^(?:Сварщиков|Монтажников|Газорезчиков|Рабочих|Человек|Людей|Кол-во(?: человек| людей)?)\s*[:\-]?\s*(\d+)/i);if(m){cur.k=m[1];return}const ids=puIds(s);if(ids.length==1&&ids[0]!==cur.pu){if(cur.pu||cur.w.length){const dp=puProj(ids[0]),np=PUMAP[ids[0]]||(cur.auto||S.projects.some(x=>x.c==dp)?dp:cur.base);if(cur.auto&&np)addP(np);const nb={p:np,t:"",w:[],k:"",pu:ids[0],base:cur.base,auto:cur.auto};a.push(nb);cur=nb}else{cur.pu=ids[0];if(PUMAP[ids[0]])cur.p=PUMAP[ids[0]]}}if(!/^[ПпPp][УуYy]\s*[-№#]?\s*[\d.,\/\-А-Яа-я]+\s*:?$/.test(s))cur.w.push(s)});
+ if(!a.length&&PRE.length&&(S.rasP||[]).length){S.rasP.forEach((x,i)=>a.push({p:x.p,pu:x.pu,t:"",w:i==0?PRE.splice(0):[],k:"",base:x.p}))}
+ a.forEach(t=>{t.w=fixW(t.w.join("\n"))});
+ if(!a.length){$("#rr").textContent="Не нашёл ни одного проекта";return}
+ S.tasks=slotM(a);autoK();if(S.crew.length&&S.obs==="")S.obs=1;S.tasks.forEach(t=>{if(t.p||t.w)t.t=mTask(((t.pu||puOfP(t.p))?(t.pu||puOfP(t.p))+"\n":"")+t.w)});save();done("rr",0,[])}catch(e){$("#rr").textContent="Ошибка: "+e.message}}
+$("#prep").onclick=()=>MODE=="m"?prepM():prepW();
+const autoK=()=>{const U=S.tasks.filter(t=>t.p||t.t||String(t.w||"").trim()),T0=U.length==1?U[0]:U.length==0?S.tasks[0]:null;if(T0&&S.crew.length)T0.k=String(S.crew.length)};
 const pre=c=>c.replace(/-ТХ\d+.*$/,""),obmOf=c=>{const x=S.projects.find(p=>p.o&&pre(p.c)==pre(c));return x?x.o:""};
 function addP(c,o){c=cn(c);if(!c||S.projects.some(p=>p.c==c))return;S.projects.push({c,o:""});S.projects.sort((a,b)=>a.c.localeCompare(b.c));save();pj()}
 eml();
 function pj(){$("#pl").replaceChildren(...S.projects.map(p=>h("option",{value:p.c})));const w=$("#pj");w.replaceChildren();
  S.projects.forEach((p,i)=>w.append(h("div",{className:"row",style:"grid-template-columns:1fr auto auto;align-items:center"},h("div",{className:"nm",textContent:p.c,style:"cursor:pointer",onclick:()=>toTask(p)}),h("button",{className:"s",style:"padding:7px 10px;font-size:13px",textContent:"В задание",onclick:()=>toTask(p)}),h("button",{className:"x",textContent:"✕",onclick:()=>{S.projects.splice(i,1);save();pj()}}))))}
 function toTask(p){const l=$("#list4");l.replaceChildren();$("#t4").textContent="В какое задание добавить проект "+p.c+"?";
- const close=()=>{try{autoObm()}catch(e){}save();rt();chk();$("#ov4").hidden=true};
+ const close=()=>{try{autoObm()}catch(e){}try{if(MODE=="m")puLearn()}catch(e){}save();rt();chk();$("#ov4").hidden=true};
  S.tasks.forEach((t,i)=>{const w=String(t.w||"").replace(/\s+/g," ").trim(),lab=`Задание ${i+1}: ${t.p||"без проекта"}${t.t?" · "+t.t:""}${w?" — "+w.slice(0,70)+(w.length>70?"…":""):""}`;
   l.append(h("button",{className:"it",style:t.p?"":"box-shadow:inset 0 0 0 1.5px #d6b467",textContent:lab,onclick:()=>{t.p=p.c;if(!t.t)t.t=p.t||(typeof dt=="function"?dt(p.c):"")||"";close()}}))});
  l.append(h("button",{className:"it",textContent:"+ Новое задание с этим проектом",onclick:()=>{S.tasks.push({p:p.c,t:p.t||(typeof dt=="function"?dt(p.c):"")||"",w:"",k:"",n:typeof obmFor=="function"?obmFor(p.c):""});close()}}));
@@ -357,7 +381,7 @@ function showRes(){const r=$("#res");r.replaceChildren();r.hidden=false;const L=
  try{const file=new File([L.blob],L.fn,{type:L.blob.type});
  if(navigator.canShare&&navigator.canShare({files:[file]}))r.append(h("button",{textContent:"Отправить (Макс, почта, Файлы)",onclick:()=>{msg.textContent="";navigator.share({files:[file]}).catch(e=>{if(e.name!="AbortError")msg.textContent="Не удалось отправить: "+e.message})}}))}catch(e){}
  r.append(h("button",{className:"s",textContent:"Сохранить на телефон",onclick:async()=>{msg.textContent="";try{const dl=window.claude&&await claude.use("downloads");if(dl){await dl.save({filename:L.fn,data:L.buf.slice(0)})}else if(/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)&&navigator.canShare){const fl=new File([L.blob],L.fn,{type:L.blob.type});if(navigator.canShare({files:[fl]})){await navigator.share({files:[fl]}).catch(e=>{if(e.name!="AbortError")throw e})}}else{const a=h("a",{href:URL.createObjectURL(L.blob),download:L.fn});document.body.append(a);a.click();a.remove()}}catch(e){if(e&&e.code!="declined")msg.textContent="Не удалось сохранить: "+(e.message||e)}}}))}
-async function exp(){const msg=$("#msg");msg.textContent="";countUse();if(typeof ExcelJS=="undefined"){msg.textContent="Библиотека Excel ещё не загружена. Один раз откройте приложение с интернетом — дальше она будет работать без сети. Данные не потеряны.";return}if(S.crew.length>26){msg.textContent="В шаблоне места на 26 человек";return}
+async function exp(){const msg=$("#msg");msg.textContent="";countUse();try{if(MODE=="m")puLearn()}catch(e){}if(typeof ExcelJS=="undefined"){msg.textContent="Библиотека Excel ещё не загружена. Один раз откройте приложение с интернетом — дальше она будет работать без сети. Данные не потеряны.";return}if(S.crew.length>26){msg.textContent="В шаблоне места на 26 человек";return}
  try{const wb=new ExcelJS.Workbook(),bin=atob(TPL),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  await wb.xlsx.load(u.buffer);const ws=wb.worksheets[0],set=(a,v)=>{ws.getCell(a).value=v};
  const fit=(r,tx)=>{if(!tx)return;const need=tx.split("\n").reduce((a,s)=>a+Math.max(1,Math.ceil(s.length/36)),0)*13.5;let have=0;for(let i=r[0];i<=r[1];i++)have+=ws.getRow(i).height||15;if(need>have){const w=ws.getRow(r[1]);w.height=(w.height||15)+need-have}};
@@ -365,14 +389,14 @@ async function exp(){const msg=$("#msg");msg.textContent="";countUse();if(typeof
  set("K2",` Дата/Смена: ${same?f(d1):f(d1)+"-"+f(d2)}.${d2.getFullYear()}г./     ${S.ts} - ${S.te}`);
  const T=S.tasks.slice(0,4).map(x=>({...x}));while(T.length<4)T.push({p:"",t:"",w:"",k:""});const ex=S.tasks.slice(4).filter(x=>x.p||x.t||x.w);if(ex.length){const l=T[3];l.w=[l.w,...ex.map(x=>[x.p,x.t,x.w].filter(Boolean).join(" "))].filter(Boolean).join("\n");l.k=String((+l.k||0)+ex.reduce((a,x)=>a+(+x.k||0),0));msg.textContent="В шаблоне 4 задания: остальные добавлены в текст четвёртого"}
  const COLS="BCDEFGHIJKLMNOP".split(""),PG=[["B","B"],["C","D"],["E","G"],["H","K"],["L","L"],["M","P"]];const TH={style:"thin"},box=(c1,c2,r1,r2,st)=>{const cs=COLS.slice(COLS.indexOf(c1),COLS.indexOf(c2)+1);if(r2>r1||c2!=c1)ws.mergeCells(c1+r1+":"+c2+r2);for(let r=r1;r<=r2;r++)cs.forEach((c,j)=>{const x=ws.getCell(c+r),b={};if(r==r1)b.top={style:"thin"};if(r==r2)b.bottom={style:"thin"};if(j==0)b.left={style:"thin"};if(j==cs.length-1)b.right={style:"thin"};x.style=Object.assign({},x.style,{border:b})});const a=ws.getCell(c1+r1);if(st)a.style=Object.assign({},a.style,{font:{...st.font},alignment:{...st.alignment}})};
- const ST={};PG.forEach(g=>{const c=ws.getCell(g[0]+"6");ST[g[0]]={font:{...(c.font||{})},alignment:{...(c.alignment||{}),wrapText:true}}});const S17={font:{...(ws.getCell("H17").font||{})},alignment:{...(ws.getCell("H17").alignment||{})}},SL17={font:{...(ws.getCell("L17").font||{})},alignment:{...(ws.getCell("L17").alignment||{})}};
+ const ST={};PG.forEach(g=>{const c=ws.getCell(g[0]+"6");ST[g[0]]={font:{...(c.font||{})},alignment:{...(c.alignment||{}),wrapText:true,vertical:"middle",horizontal:g[0]=="H"?"left":"center"}}});const S17={font:{...(ws.getCell("H17").font||{})},alignment:{...(ws.getCell("H17").alignment||{})}},SL17={font:{...(ws.getCell("L17").font||{})},alignment:{...(ws.getCell("L17").alignment||{})}};
  ["B6:B10","C6:D10","E6:G10","H6:K10","L6:L10","B11:B13","C11:D13","E11:G13","H11:K13","L11:L13","C14:D14","E14:G14","H14:K14","B15:B17","C15:D17","E15:G17","H15:K16","H17:K17","M6:P17"].forEach(a=>{try{ws.unMergeCells(a)}catch(e){}});
  for(let r=6;r<=17;r++)COLS.forEach(c=>set(c+r,null));
  const HO=S.obs!==""&&+S.obs>0;let U=T.filter(t=>t.p||t.t||t.w||t.k||t.n);if(!U.length)U=[{p:"",t:"",w:"",k:"",n:""}];
  const lnP=(x,c)=>x?String(x).split("\n").reduce((a,s)=>a+Math.max(1,Math.ceil(s.length/c)),0):1;
  {const NR=11,nU=U.length,base=Math.floor(NR/nU),rem=NR-base*nU;let r0=6;
  U.forEach((t,i)=>{const rows=base+(i<rem?1:0),r1=r0,r2=r0+rows-1,last=i==nU-1;r0+=rows;PG.forEach(g=>box(g[0],g[1],r1,last&&(!HO||"BCE".includes(g[0]))?17:r2,ST[g[0]]));
-  set("B"+r1,(t.p||t.t||t.w)?i+1:null);set("C"+r1,t.p||null);set("E"+r1,t.t||null);set("H"+r1,t.w||null);set("L"+r1,t.k===""||t.k==null?null:+t.k);set("M"+r1,t.n||null);
+  set("B"+r1,(t.p||t.t||t.w)?i+1:null);set("C"+r1,t.p||null);set("E"+r1,(MODE=="m"?withPU(t.t,t.p):t.t)||null);set("H"+r1,t.w||null);set("L"+r1,U.length==1&&S.crew.length?S.crew.length:(t.k===""||t.k==null?null:+t.k));set("M"+r1,t.n||null);
   const need=Math.max(lnP(t.w,36),lnP(t.t,16),lnP(t.p,13),lnP(t.n,18))*14.5+6,h=Math.max(need,32)/rows;for(let r=r1;r<=r2;r++)ws.getRow(r).height=h})}
  if(HO){box("H","K",17,17,S17);box("L","L",17,17,SL17);box("M","P",17,17,null)}ws.getRow(17).height=Math.max(ws.getRow(17).height||15,18);
 
@@ -384,7 +408,7 @@ async function exp(){const msg=$("#msg");msg.textContent="";countUse();if(typeof
  set("C33",`Итого: ${S.crew.length} чел.`);set("C34",`Итого: ${S.crew.reduce((a,m)=>a+(+m.h||0),0)} ч/ч`);
  const b36=ws.getCell("B36").value;if(typeof b36=="string")set("B36",b36.replace(/(групп"\s*:\s*)[^_]*(__\/)/,(m0,a,b)=>a+(S.itr||"")+b));
  if(FORM=="u"){set("B42",null);set("B43",null)}
- const buf=await wb.xlsx.writeBuffer();const gd=d=>p2(d.getDate())+"-"+p2(d.getMonth()+1)+"-"+d.getFullYear();const fn=`Чек-лист_${FORM=="u"?"УДР":"ЭСТА"}_${gd(d1)}${same?"":"_"+gd(d2)}.xlsx`;lastFile={buf,fn,blob:new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})};showRes();
+ const buf=await wb.xlsx.writeBuffer();const gd=d=>p2(d.getDate())+"-"+p2(d.getMonth()+1)+"-"+d.getFullYear();const fn=`Чек-лист_${FORM=="u"?"УДР":"ЭСТА"}_${gd(d1)}${same?"":"_"+gd(d2)}.xlsx`;try{window.statLog&&statLog(fn)}catch(e){}lastFile={buf,fn,blob:new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})};showRes();
  }catch(e){msg.textContent=e&&e.code=="declined"?"Отменено":"Ошибка: "+(e.message||e)}}
 $("#exp").onclick=exp;
 function modeUI(){$("#mw").className=MODE=="w"?"on":"";$("#mm").className=MODE=="m"?"on":"";formUI()}
@@ -515,9 +539,8 @@ function build(col,colFar){const base=H,mk=()=>{const c=document.createElement("
  const gl=W*.06,gr=W*.7,gt=base-H*.38;truss(n,gl,gy,gl+W*.05,gt,8,12,1.6);truss(n,gl+W*.13,gy,gl+W*.07,gt,8,12,1.6);truss(n,gr,gy,gr-W*.03,gt,8,12,1.6);truss(n,gr-W*.12,gy,gr-W*.07,gt,8,12,1.6);
  n.fillRect(gl-6,gt-18,gr-gl+12,6);truss(n,gl-6,gt-12,gr+6,gt-12,14,26,1.4);GT={l:gl+W*.06,r:gr-W*.1,top:gt,gy};
  LIGHTS.push([gl-4,gt-20],[gr+4,gt-20]);
- // ship hull in dock
- const hx0=W*.12,hx1=W*.62,hy=gy-H*.11;n.beginPath();n.moveTo(hx0,hy);n.lineTo(hx1,hy);n.lineTo(hx1-W*.04,gy);n.lineTo(hx0+W*.08,gy);n.quadraticCurveTo(hx0+W*.01,gy-H*.02,hx0,hy);n.fill();
- frame(n,hx0+W*.27,hy,W*.14,H*.08,3,2,1.2);n.fillRect(hx0+W*.29,hy-H*.09,W*.03,H*.01);WELD.push([hx0+W*.3,hy-H*.04],[hx0+W*.36,hy-H*.02],[hx0+W*.18,hy+2],[hx0+W*.42,hy-H*.06]);
+ // steel structure under construction (no ship)
+ frame(n,W*.1,gy,W*.46,H*.13,6,3,1.3);n.fillRect(W*.1,gy-H*.13-3,W*.46,3);frame(n,W*.22,gy-H*.13,W*.2,H*.06,3,1,1.1);WELD.push([W*.18,gy-H*.06],[W*.3,gy-H*.13],[W*.42,gy-H*.09],[W*.27,gy-H*.17],[W*.5,gy-H*.04]);
  // tower crane right
  const tx=W*.86,tt=base-H*.62;truss(n,tx,gy,tx,tt,9,22,1.5);truss(n,tx-W*.55,tt,tx+W*.18,tt,7,32,1.2);n.beginPath();n.moveTo(tx+4,tt-26);n.lineTo(tx-W*.55,tt);n.moveTo(tx+4,tt-26);n.lineTo(tx+W*.18,tt);n.lineWidth=1;n.stroke();
  n.fillRect(tx-2,tt-28,10,28);n.fillRect(tx+W*.1,tt+7,W*.07,12);TC={a:tx-W*.5,b:tx-W*.08,top:tt,gy};
@@ -640,6 +663,19 @@ async function upd(){if(!navigator.onLine)return;let pos=null;try{pos=JSON.parse
  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.lat}&longitude=${pos.lon}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=auto`,{cache:"no-store"});const j=await r.json(),c=j.current;if(!c)return;
   st={code:c.weather_code,t:c.temperature_2m,ws:c.wind_speed_10m,wd:c.wind_direction_10m,cc:c.cloud_cover,ts:Date.now()};ls(KEY,JSON.stringify(st));cache=null}catch(e){}}
 setTimeout(upd,4500);setInterval(()=>{if(!document.hidden&&(!st||Date.now()-st.ts>30*60e3))upd()},5*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!st||Date.now()-st.ts>30*60e3))upd()});
+})();
+</script>
+<script>
+(function(){const URL_="__STATS_URL__",APP="Полюс",QK="stat_q_"+APP;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let dev=ls("chk_dev")||ls("stat_dev");if(!dev){const r=crypto.getRandomValues(new Uint8Array(8));dev=[...r].map(b=>AL[b&31]).join("");ls("stat_dev",dev)}
+const q=()=>{try{return JSON.parse(ls(QK)||"[]")}catch(e){return[]}},sq=a=>ls(QK,JSON.stringify(a.slice(-500)));
+async function flush(){if(!URL_||URL_.indexOf("http")!==0||!navigator.onLine)return;const a=q();if(!a.length)return;
+ try{await fetch(URL_,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(a)});const left=q().filter(x=>!a.some(y=>y.eid===x.eid));sq(left)}catch(e){}}
+window.statLog=fn=>{try{const S0=(typeof S!="undefined"?S:{}),MD=(typeof MODE!="undefined"?MODE:"");const night=S0.ts>S0.te||S0.ts=="19:00",ev={eid:dev+"|"+S0.date+"|"+(night?"n":"d")+"|"+MD,app:APP+(APP=="Полюс"&&typeof FORM!="undefined"?(FORM=="u"?"-УДР":"-ЭСТА"):""),dev:dev.slice(0,4)+"-"+dev.slice(4),
+  date:S0.date||"",shift:night?"ночь":"день",section:MD=="w"?"сварочный":MD=="m"?"монтажный":"",master:S0.itr||"",ppl:(S0.crew||[]).length,hrs:(S0.crew||[]).reduce((a,m)=>a+(+m.h||0),0),file:fn||"",ts:new Date().toISOString()};
+  const a=q().filter(x=>x.eid!==ev.eid);a.push(ev);sq(a);flush()}catch(e){}};
+addEventListener("online",flush);document.addEventListener("visibilitychange",()=>{if(!document.hidden)flush()});setTimeout(flush,5000);
 })();
 </script>
 </body></html>
